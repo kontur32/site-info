@@ -73,3 +73,31 @@ GitSync для тестовой установки не требуется. До
 ## Документы сопровождения
 
 [MAINTENANCE_PLAN.md](MAINTENANCE_PLAN.md) — план работ, [AGENT_PROMPT.md](AGENT_PROMPT.md) — постановка задачи, [MAINTENANCE_REPORT.md](MAINTENANCE_REPORT.md) — результаты проверки и открытые вопросы.
+
+## Автоматическая публикация титульных листов
+
+Основной Excel хранится в Nextcloud по пути `общая/Учебная работа/Курсовые работы/2026-2027/Курсовые_26-27.xlsx`. Генератор читает лист `Ссылки`, публикует строки с заполненными URL и сообщает число пропущенных строк. Полные списки групп остаются в Nextcloud.
+
+На компьютере с синхронизированным Nextcloud и доступом к GitHub создайте `.venv` и установите `requirements.txt` по инструкции выше. Проверьте предварительный просмотр
+
+```bash
+.venv/bin/python scripts/publish_coursework.py
+```
+
+Для немедленной публикации выполните
+
+```bash
+.venv/bin/python scripts/publish_coursework.py --publish
+```
+
+Команда проверяет данные, клонирует актуальный `origin/main` во временную папку, обновляет только страницу, запускает проверку контента и отправляет коммит при наличии изменений. При конфликте push завершится ошибкой, следующий запуск повторит попытку. Локальные изменения рабочего дерева сохраняются.
+
+Для периодической публикации установите пользовательский таймер
+
+```bash
+.venv/bin/python scripts/install_coursework_timer.py
+systemctl --user status coursework-publish.timer
+journalctl --user -u coursework-publish.service
+```
+
+Таймер проверяет файл каждые 15 минут. Для остановки используйте `systemctl --user disable --now coursework-publish.timer`. Компьютер должен быть включён, Nextcloud синхронизирован, а GitHub доступен по SSH. Доставка в Grav выполняется настроенным GitSync webhook. Для проверки откройте [страницу титульных листов](https://info.kik-misis.ru/basics/титульные-листы-курсовых).
