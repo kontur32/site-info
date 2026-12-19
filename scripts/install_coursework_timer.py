@@ -27,7 +27,6 @@ Description=Publish coursework title form links
 
 [Service]
 Type=oneshot
-WorkingDirectory={quote(ROOT)}
 ExecStart={quote(python)} {quote(ROOT / 'scripts/publish_coursework.py')} --publish
 ''', encoding='utf-8')
     timer.write_text('''[Unit]
